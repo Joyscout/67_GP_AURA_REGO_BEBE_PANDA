@@ -1,0 +1,72 @@
+:root {
+    --primary: #2c3e50;
+    --secondary: #3498db;
+    --bg: #ecf0f1;
+    --text: #333;
+    --success: #27ae60;
+    --warning: #f39c12;
+    --danger: #e74c3c;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+}
+
+.container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+header {
+    background-color: var(--primary); color: white;
+    padding: 15px 20px; display: flex;
+    justify-content: space-between; align-items: center;
+}
+
+h1, h2, h3 { margin-top: 0; }
+.hidden { display: none !important; }
+
+.card {
+    background: white; padding: 20px;
+    border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+#view-login { max-width: 400px; margin: 50px auto; }
+
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9em; }
+.form-group input, .form-group select {
+    width: 100%; padding: 8px; box-sizing: border-box;
+    border: 1px solid #ccc; border-radius: 4px;
+}
+
+button {
+    background-color: var(--secondary); color: white;
+    border: none; padding: 8px 12px; border-radius: 4px;
+    cursor: pointer; font-weight: bold; font-size: 0.9em;
+}
+button:hover { background-color: #2980b9; }
+button.danger { background-color: var(--danger); }
+button.warning { background-color: var(--warning); }
+button.logout { background-color: #7f8c8d; }
+.btn-full { width: 100%; padding: 12px; }
+
+.error-msg { color: red; display: none; margin-top: 10px; font-weight: bold;}
+
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9em;}
+table, th, td { border: 1px solid #bdc3c7; }
+th, td { padding: 8px; text-align: left; }
+th { background-color: #ecf0f1; }
+
+.log-list { max-height: 400px; overflow-y: auto; }
+.log-item { padding: 8px; border-bottom: 1px solid #eee; font-size: 0.85em; }
+
+/* MODAL STYLES */
+.modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5); display: flex;
+    justify-content: center; align-items: center; z-index: 1000;
+}
+.modal-content { width: 400px; max-width: 90%; }

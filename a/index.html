@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gerenciamento de Consultas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- CABEÇALHO -->
+    <header id="main-header" class="hidden">
+        <h2>Clínica Médica</h2>
+        <div>
+            <span id="user-info"></span>
+            <button class="logout" onclick="logout()">Sair</button>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- TELA 1: CADASTRO DO PRIMEIRO ADMIN -->
+        <div id="view-setup" class="card hidden">
+            <h2>Bem-vindo! Configuração Inicial</h2>
+            <p>Cadastre o primeiro Administrador.</p>
+            <div class="form-group">
+                <label>Nome:</label>
+                <input type="text" id="setup-nome" placeholder="Ex: Miguel" pattern="[A-Za-zÀ-ÿ\s]+" title="Apenas letras">
+            </div>
+            <div class="form-group">
+                <label>Usuário (Login):</label>
+                <input type="text" id="setup-usuario" placeholder="Ex: miguel.admin">
+            </div>
+            <div class="form-group">
+                <label>E-mail (@gmail, @hotmail, @yahoo):</label>
+                <input type="email" id="setup-email" placeholder="miguel@gmail.com">
+            </div>
+            <div class="form-group">
+                <label>Senha:</label>
+                <input type="password" id="setup-senha">
+            </div>
+            <button onclick="registerFirstAdmin()">Cadastrar Administrador</button>
+        </div>
+
+        <!-- TELA 2: LOGIN -->
+        <div id="view-login" class="card hidden" id="login-container">
+            <h2>Login no Sistema</h2>
+            <div class="form-group">
+                <label>E-mail ou Usuário:</label>
+                <input type="text" id="login-identificador" placeholder="Digite seu e-mail ou nome de usuário">
+            </div>
+            <div class="form-group">
+                <label>Senha:</label>
+                <input type="password" id="login-senha">
+            </div>
+            <button onclick="login()" class="btn-full">Entrar</button>
+            <p id="login-error" class="error-msg">Credenciais inválidas ou usuário desativado!</p>
+        </div>
+
+        <!-- TELA 3: DASHBOARD PRINCIPAL -->
+        <div id="view-dashboard" class="hidden">
+            
+            <!-- PAINEL DO ADMINISTRADOR -->
+            <div id="panel-admin" class="hidden">
+                <div class="card">
+                    <h3>Cadastrar Funcionário (Médico/Atendente)</h3>
+                    <div class="form-group"><label>Nome</label><input type="text" id="new-user-nome" placeholder="Ex: Miguel" pattern="[A-Za-zÀ-ÿ\s]+"></div>
+                    <div class="form-group"><label>Usuário (Login)</label><input type="text" id="new-user-usuario" placeholder="Ex: miguel.med"></div>
+                    <div class="form-group"><label>E-mail (@gmail, @hotmail, @yahoo)</label><input type="email" id="new-user-email" placeholder="miguel@gmail.com"></div>
+                    <div class="form-group"><label>Senha</label><input type="password" id="new-user-senha"></div>
+                    <div class="form-group">
+                        <label>Perfil</label>
+                        <select id="new-user-perfil" onchange="toggleSpecialty()">
+                            <option value="medico">Médico</option>
+                            <option value="atendente">Atendente</option>
+                        </select>
+                    </div>
+                    <!-- Nova combobox de especialidade -->
+                    <div class="form-group" id="div-especialidade">
+                        <label>Especialidade Médica</label>
+                        <select id="new-user-especialidade">
+                            <option value="Cardiologista">Cardiologista</option>
+                            <option value="Pediatra">Pediatra</option>
+                            <option value="Dermatologista">Dermatologista</option>
+                            <option value="Ortopedista">Ortopedista</option>
+                            <option value="Neurologista">Neurologista</option>
+                            <option value="Ginecologista">Ginecologista</option>
+                        </select>
+                    </div>
+                    <button onclick="createUser()">Cadastrar</button>
+                </div>
+
+                <div class="card">
+                    <h3>Gerenciar Usuários</h3>
+                    
+                    <!-- Busca/Filtro por Especialidade -->
+                    <div class="form-group">
+                        <label>Buscar Médico por Especialidade:</label>
+                        <select id="filter-especialidade" onchange="renderUsersTable()">
+                            <option value="TODOS">Todos os Usuários (Sem filtro)</option>
+                            <option value="Cardiologista">Cardiologista</option>
+                            <option value="Pediatra">Pediatra</option>
+                            <option value="Dermatologista">Dermatologista</option>
+                            <option value="Ortopedista">Ortopedista</option>
+                            <option value="Neurologista">Neurologista</option>
+                            <option value="Ginecologista">Ginecologista</option>
+                        </select>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr><th>Nome</th><th>Usuário</th><th>E-mail</th><th>Perfil/Especialidade</th><th>Status</th><th>Ações</th></tr>
+                        </thead>
+                        <tbody id="table-users"></tbody>
+                    </table>
+                </div>
+
+                <div class="card log-list">
+                    <h3>Auditoria de Movimentações</h3>
+                    <div class="form-group">
+                        <label>Filtrar por tipo:</label>
+                        <select id="log-filter" onchange="renderLogs()">
+                            <option value="TODOS">Todos</option>
+                            <option value="LOGIN">Logins / Logoffs</option>
+                            <option value="USUARIO">Cadastros e Alterações</option>
+                            <option value="CONSULTA">Consultas e Exames</option>
+                        </select>
+                    </div>
+                    <div id="audit-logs"></div>
+                </div>
+            </div>
+
+            <!-- PAINEL DO ATENDENTE -->
+            <div id="panel-atendente" class="hidden">
+                <div class="card">
+                    <h3>Cadastrar Paciente</h3>
+                    <div class="form-group"><label>Nome</label><input type="text" id="new-pac-nome" placeholder="Ex: Miguel" pattern="[A-Za-zÀ-ÿ\s]+"></div>
+                    <div class="form-group"><label>Usuário (Login)</label><input type="text" id="new-pac-usuario" placeholder="Ex: miguel.pac"></div>
+                    <div class="form-group"><label>E-mail (@gmail, @hotmail, @yahoo)</label><input type="email" id="new-pac-email" placeholder="miguel@gmail.com"></div>
+                    <div class="form-group"><label>Senha</label><input type="password" id="new-pac-senha"></div>
+                    <button onclick="createPaciente()">Cadastrar Paciente</button>
+                </div>
+
+                <div class="card">
+                    <h3>Agendar Consulta</h3>
+                    <div class="form-group"><label>Usuário do Paciente</label><input type="text" id="agend-paciente" placeholder="Login do Paciente"></div>
+                    <div class="form-group"><label>Usuário do Médico</label><input type="text" id="agend-medico" placeholder="Login do Médico"></div>
+                    <div class="form-group"><label>Data e Hora</label><input type="datetime-local" id="agend-data"></div>
+                    <button onclick="scheduleConsultation()">Agendar Consulta</button>
+                </div>
+
+                <div class="card">
+                    <h3>Lista de Pacientes e Médicos</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>E-mail</th></tr>
+                        </thead>
+                        <tbody id="table-pacientes-medicos"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAINEL DO MÉDICO / PACIENTE -->
+            <div id="panel-medico-paciente" class="hidden">
+                
+                <div class="card">
+                    <h3>Minhas Consultas</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Data/Hora</th><th>Médico</th><th>Paciente</th><th>Status</th><th>Ações</th></tr>
+                        </thead>
+                        <tbody id="table-consultas"></tbody>
+                    </table>
+                </div>
+
+                <!-- LISTA DE PACIENTES (EXCLUSIVA DO MÉDICO) -->
+                <div class="card hidden" id="card-pacientes-medico">
+                    <h3>Meus Pacientes (Com consultas cadastradas)</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Nome do Paciente</th><th>Usuário</th><th>E-mail</th></tr>
+                        </thead>
+                        <tbody id="table-meus-pacientes"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO (ADMIN) -->
+    <div id="modal-edit" class="modal hidden">
+        <div class="modal-content card">
+            <h3>Editar Usuário</h3>
+            <input type="hidden" id="edit-id">
+            <div class="form-group"><label>Nome</label><input type="text" id="edit-nome" pattern="[A-Za-zÀ-ÿ\s]+"></div>
+            <div class="form-group"><label>E-mail (@gmail, @hotmail, @yahoo)</label><input type="email" id="edit-email"></div>
+            
+            <div class="form-group hidden" id="edit-div-especialidade">
+                <label>Especialidade</label>
+                <select id="edit-especialidade">
+                    <option value="Cardiologista">Cardiologista</option>
+                    <option value="Pediatra">Pediatra</option>
+                    <option value="Dermatologista">Dermatologista</option>
+                    <option value="Ortopedista">Ortopedista</option>
+                    <option value="Neurologista">Neurologista</option>
+                    <option value="Ginecologista">Ginecologista</option>
+                </select>
+            </div>
+
+            <div class="form-group"><label>Senha (deixe em branco para não alterar)</label><input type="password" id="edit-senha"></div>
+            <button onclick="saveUserEdit()">Salvar</button>
+            <button class="danger" onclick="closeEditModal()">Cancelar</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
